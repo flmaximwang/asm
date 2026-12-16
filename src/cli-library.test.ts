@@ -221,7 +221,7 @@ describe("CLI integration: asm library list tags", () => {
     expect(names(await listJson("--tag", "docs"))).toEqual(["alpha"]);
   });
 
-  test("the human table keeps five columns and does not render tags", async () => {
+  test("the human table includes Key and does not render tags", async () => {
     await setupLibrary([
       { dirName: "zebra", tags: ["docs"] },
       { dirName: "gone", onDisk: false },
@@ -231,11 +231,13 @@ describe("CLI integration: asm library list tags", () => {
     expect(res.exitCode).toBe(0);
 
     const [header] = res.stdout.split("\n");
-    expect(header).toMatch(/^Name\s+Version\s+Source\s+Path\s+Status$/);
-    // Five aligned columns: name, version, source, path, status.
-    expect(res.stdout).toMatch(/^zebra\s+1\.0\.0\s+\S+\s+skills\/zebra\s+ok$/m);
+    expect(header).toMatch(/^Name\s+Key\s+Version\s+Source\s+Path\s+Status$/);
+    // Six aligned columns: name, key, version, source, path, status.
     expect(res.stdout).toMatch(
-      /^gone\s+1\.0\.0\s+\S+\s+skills\/gone\s+missing$/m,
+      /^zebra\s+zebra\s+1\.0\.0\s+\S+\s+skills\/zebra\s+ok$/m,
+    );
+    expect(res.stdout).toMatch(
+      /^gone\s+gone\s+1\.0\.0\s+\S+\s+skills\/gone\s+missing$/m,
     );
     expect(res.stdout).not.toContain("Tags");
     expect(res.stdout).not.toContain("docs");
@@ -449,13 +451,15 @@ describe("CLI integration: broken library lock", () => {
     const human = await runCLI("library", "list");
     expect(human.exitCode).toBe(0);
     expect(human.stderr).toBe("");
-    // The header keeps all five labels; the source column is wide because
-    // the complete row still carries its full source string.
-    expect(human.stdout).toMatch(/^Name\s+Version\s+Source\s+Path\s+Status/m);
+    // The header keeps all six labels (including Key); the source column is
+    // wide because the complete row still carries its full source string.
+    expect(human.stdout).toMatch(
+      /^Name\s+Key\s+Version\s+Source\s+Path\s+Status/m,
+    );
     // Absent and non-string fields render as a placeholder; the well-formed
     // row is unchanged.
-    expect(human.stdout).toMatch(/^sparse\s+-\s+-\s+-\s+ok\s*$/m);
-    expect(human.stdout).toMatch(/^alpha\s+1\.0\.0\s+\S+\s+ok\s*$/m);
+    expect(human.stdout).toMatch(/^sparse\s+sparse\s+-\s+-\s+-\s+ok\s*$/m);
+    expect(human.stdout).toMatch(/^alpha\s+alpha\s+1\.0\.0\s+\S+\s+ok\s*$/m);
 
     // The JSON contract is the lock's own data: partial rows pass through.
     const rows = JSON.parse((await runCLI("library", "list", "--json")).stdout);
