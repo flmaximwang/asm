@@ -234,6 +234,7 @@ function printLibraryList(libraryRows: LibraryListRow[]) {
   // formatter on a missing or non-string field.
   const cells = rows.map((row) => ({
     name: libraryCell(row.name),
+    key: libraryCell(row.dirName),
     version: libraryCell(row.version),
     source: libraryCell(row.source),
     path: libraryCell(row.skillPath),
@@ -242,6 +243,7 @@ function printLibraryList(libraryRows: LibraryListRow[]) {
 
   const widths = {
     name: Math.max("Name".length, ...cells.map((r) => r.name.length)),
+    key: Math.max("Key".length, ...cells.map((r) => r.key.length)),
     version: Math.max("Version".length, ...cells.map((r) => r.version.length)),
     source: Math.max("Source".length, ...cells.map((r) => r.source.length)),
     path: Math.max("Path".length, ...cells.map((r) => r.path.length)),
@@ -249,6 +251,7 @@ function printLibraryList(libraryRows: LibraryListRow[]) {
   };
   const formatRow = (
     name: string,
+    key: string,
     version: string,
     source: string,
     path: string,
@@ -256,6 +259,9 @@ function printLibraryList(libraryRows: LibraryListRow[]) {
   ) =>
     [
       name.padEnd(widths.name),
+      // The directory key is the handle `asm uninstall <entry> --library`
+      // removes; show it even when it differs from the frontmatter name.
+      key.padEnd(widths.key),
       version.padEnd(widths.version),
       source.padEnd(widths.source),
       path.padEnd(widths.path),
@@ -263,9 +269,9 @@ function printLibraryList(libraryRows: LibraryListRow[]) {
     ].join("  ");
 
   const lines = [
-    ansi.bold(formatRow("Name", "Version", "Source", "Path", "Status")),
+    ansi.bold(formatRow("Name", "Key", "Version", "Source", "Path", "Status")),
     ...cells.map((row) =>
-      formatRow(row.name, row.version, row.source, row.path, row.status),
+      formatRow(row.name, row.key, row.version, row.source, row.path, row.status),
     ),
   ];
   console.log(lines.join("\n"));

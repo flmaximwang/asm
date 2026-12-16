@@ -30,9 +30,15 @@ export interface ParsedArgs {
     /**
      * True when the user explicitly passed `-s`/`--scope`, even when the
      * value is the default ("both"). Commands whose behavior differs between
-     * "no scope filter" and "a scope filter" need this distinction.
+     * "no scope filter" and "a scope filter" (or that reject `--scope`, such
+     * as `uninstall --library`) need this distinction.
      */
     scopeExplicit: boolean;
+    /**
+     * True when `-p`/`--tool`/`--provider` was passed explicitly, even when no
+     * value followed and `provider` is therefore null.
+     */
+    providerExplicit: boolean;
     sort: SortBy;
     provider: string | null;
     name: string | null;
@@ -181,6 +187,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
       noColor: false,
       scope: "both",
       scopeExplicit: false,
+      providerExplicit: false,
       sort: "name",
       provider: null,
       name: null,
@@ -258,6 +265,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
     } else if (arg === "--no-color") {
       result.flags.noColor = true;
     } else if (arg === "--scope" || arg === "-s") {
+      result.flags.scopeExplicit = true;
       i++;
       const val = args[i];
       // Accept "local" as an alias for "project" (issue #91 examples use it);
@@ -269,7 +277,6 @@ export function parseArgs(argv: string[]): ParsedArgs {
         normalized === "both"
       ) {
         result.flags.scope = normalized;
-        result.flags.scopeExplicit = true;
       } else {
         error(
           `Invalid scope: "${val}". Must be global, local, project, or both.`,
@@ -286,6 +293,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
         process.exit(2);
       }
     } else if (arg === "--provider" || arg === "-p" || arg === "--tool") {
+      result.flags.providerExplicit = true;
       i++;
       result.flags.provider = args[i] || null;
     } else if (arg === "--name") {
@@ -580,7 +588,8 @@ ${ansi.bold("Commands:")}
   get <skill>            Print a skill body, or borrow its directory with --path
   cleanup <path>         Remove an exact directory borrowed by get --path
   deps                   Manage caller-owned temporary dependency leases
-  uninstall <skill-name> Remove a skill (with confirmation)
+  uninstall <skill-name> Remove a skill (with confirmation); --library removes
+                         one library original instead
   disable <target>       Disable skill(s) without uninstalling
   enable <target>        Re-enable disabled skill(s)
   install <source>       Install a skill from GitHub or local path
@@ -694,7 +703,7 @@ type NarrowingFlag = keyof typeof NARROWING_FLAGS;
  */
 const NARROWING_FLAGS_READ: Record<string, readonly NarrowingFlag[]> = {
   install: ["provider", "scope", "name", "path", "library"],
-  uninstall: ["provider", "scope"],
+  uninstall: ["provider", "scope", "library"],
   update: [],
   import: ["scope"],
   link: ["provider", "name"],
