@@ -30,8 +30,8 @@ export interface ParsedArgs {
     /**
      * True when the user explicitly passed `-s`/`--scope`, even when the
      * value is the default ("both"). Commands whose behavior differs between
-     * "no scope filter" and "a scope filter" (or that reject `--scope`, such
-     * as `uninstall --library`) need this distinction.
+     * an omitted scope and an explicit scope (e.g. `asm link`, `asm activate`,
+     * `asm tag`, or `asm uninstall --library`) need this distinction.
      */
     scopeExplicit: boolean;
     /**
@@ -706,7 +706,7 @@ const NARROWING_FLAGS_READ: Record<string, readonly NarrowingFlag[]> = {
   uninstall: ["provider", "scope", "library"],
   update: [],
   import: ["scope"],
-  link: ["provider", "name"],
+  link: ["provider", "scope", "name"],
   activate: ["provider", "scope", "name"],
   deactivate: ["provider", "scope", "name"],
   disable: ["provider", "scope"],
